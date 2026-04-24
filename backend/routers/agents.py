@@ -1,38 +1,47 @@
 """
-Agent Router -- Agent status, health, and approval queue
+Agent Router -- Agent status, health, approval queue, ontology twin
 """
 
 from fastapi import APIRouter
-from backend.models.schemas import AgentStatus, ApiResponse, ApprovalQueueItem
-from backend.agents.offer_agent import OfferAgent
-from backend.agents.assurance_agent import AssuranceAgent
-from backend.agents.strategy_agent import StrategyAgent
+from backend.models.schemas import AgentStatus, ApiResponse
 from backend.agents.greeter_agent import GreeterAgent
-from backend.agents.order_orchestrator_agent import OrderOrchestratorAgent
+from backend.agents.plan_design_agent import PlanDesignAgent
+from backend.agents.quote_repair_agent import QuoteRepairAgent
+from backend.agents.migration_agent import MigrationAgent
+from backend.agents.cpq_agent import EnterpriseCPQAgent
+from backend.agents.churn_prevention_agent import ChurnPreventionAgent
 from backend.agents.billing_support_agent import BillingSupportAgent
+from backend.agents.order_orchestrator_agent import OrderOrchestratorAgent
+from backend.agents.trouble_resolution_agent import TroubleResolutionAgent
 from backend.agents.guardian_agent import GuardianAgent
+from backend.ontology.model import registry
 from backend.database import get_conn
 
 router = APIRouter(prefix="/api/agents", tags=["Agents"])
 
 _ALL_AGENTS = [
-    OfferAgent(),
-    AssuranceAgent(),
-    StrategyAgent(),
     GreeterAgent(),
-    OrderOrchestratorAgent(),
+    PlanDesignAgent(),
+    QuoteRepairAgent(),
+    MigrationAgent(),
+    EnterpriseCPQAgent(),
+    ChurnPreventionAgent(),
     BillingSupportAgent(),
+    OrderOrchestratorAgent(),
+    TroubleResolutionAgent(),
     GuardianAgent(),
 ]
 
-# Add eTOM mapping
 _ETOM_MAP = {
-    "OfferAgent": "Product Catalog / Selling",
-    "AssuranceAgent": "Service Assurance / Problem Handling",
-    "StrategyAgent": "Market Intelligence / Product Strategy",
     "GreeterAgent": "Customer Interface Management",
-    "OrderOrchestratorAgent": "Order Handling / Fulfillment",
+    "PlanDesignAgent": "Product Catalog / Plan Lifecycle",
+    "QuoteRepairAgent": "Revenue Management / CPQ",
+    "MigrationAgent": "Infrastructure / BSS Modernization",
+    "EnterpriseCPQAgent": "Enterprise Sales / CPQ",
+    "ChurnPreventionAgent": "Customer Value Management / Retention",
     "BillingSupportAgent": "Bill Inquiry Handling",
+    "OrderOrchestratorAgent": "Order Handling / Fulfillment",
+    "TroubleResolutionAgent": "Service Assurance / Problem Handling",
     "GuardianAgent": "Policy & Compliance",
 }
 
@@ -77,3 +86,9 @@ async def reject_request(req_id: str, actor: str = "GuardianAgent", reason: str 
     guardian = GuardianAgent()
     result = guardian.reject(req_id, actor, reason)
     return ApiResponse(data=result)
+
+
+@router.get("/ontology", response_model=ApiResponse)
+async def ontology_summary():
+    summary = registry.generate_digital_twin_summary()
+    return ApiResponse(data=summary)

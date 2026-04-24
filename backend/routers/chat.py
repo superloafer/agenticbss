@@ -1,42 +1,62 @@
 """
-Chat Router -- Natural language gateway to Agentic BSS v0.3
-Routes to eTOM-aligned specialist agents based on intent classification.
+Chat Router -- Natural language gateway to Agentic BSS v0.4
+Routes to Totogi-inspired specialist agents based on intent classification.
 """
 
 from fastapi import APIRouter
 from backend.models.schemas import ChatRequest, ChatResponse, ApiResponse
-from backend.agents.offer_agent import OfferAgent
-from backend.agents.assurance_agent import AssuranceAgent
-from backend.agents.strategy_agent import StrategyAgent
 from backend.agents.greeter_agent import GreeterAgent
-from backend.agents.order_orchestrator_agent import OrderOrchestratorAgent
+from backend.agents.plan_design_agent import PlanDesignAgent
+from backend.agents.quote_repair_agent import QuoteRepairAgent
+from backend.agents.migration_agent import MigrationAgent
+from backend.agents.cpq_agent import EnterpriseCPQAgent
+from backend.agents.churn_prevention_agent import ChurnPreventionAgent
 from backend.agents.billing_support_agent import BillingSupportAgent
+from backend.agents.order_orchestrator_agent import OrderOrchestratorAgent
+from backend.agents.trouble_resolution_agent import TroubleResolutionAgent
 from backend.database import insert
 
 router = APIRouter(prefix="/api/chat", tags=["Chat"])
 
 AGENTS = {
-    "offer": OfferAgent(),
-    "assurance": AssuranceAgent(),
-    "strategy": StrategyAgent(),
     "greeter": GreeterAgent(),
-    "order": OrderOrchestratorAgent(),
+    "plan_design": PlanDesignAgent(),
+    "quote_repair": QuoteRepairAgent(),
+    "migration": MigrationAgent(),
+    "cpq": EnterpriseCPQAgent(),
+    "churn": ChurnPreventionAgent(),
     "billing": BillingSupportAgent(),
+    "order": OrderOrchestratorAgent(),
+    "trouble": TroubleResolutionAgent(),
 }
 
 
 def _classify_intent(query: str) -> str:
     q = query.lower()
-    if any(k in q for k in ["order", "activate", "provision", "fulfillment"]):
-        return "order"
+    # Plan Design
+    if any(k in q for k in ["design plan", "create plan", "new plan", "plan sidekick", "product design", "marketing collateral", "margin calculation", "compliance check"]):
+        return "plan_design"
+    # Quote Repair
+    if any(k in q for k in ["quote repair", "broken quote", "pricing mismatch", "revenue restoration", "fix quote", "quote backlog"]):
+        return "quote_repair"
+    # Migration
+    if any(k in q for k in ["migrate", "migration", "legacy", "etl", "adapter", "modernize", "billing migration", "interface mapping"]):
+        return "migration"
+    # CPQ
+    if any(k in q for k in ["enterprise quote", "cpq", "b2b sales", "500 lines", "business quote", "corporate plan", "site", "sla"]):
+        return "cpq"
+    # Churn
+    if any(k in q for k in ["churn", "retention", "cvm", "campaign", "at risk", "customer value", "segmentation", "personalized offer"]):
+        return "churn"
+    # Billing
     if any(k in q for k in ["bill", "charge", "payment", "invoice", "refund", "credit", "overcharge", "duplicate"]):
         return "billing"
-    if any(k in q for k in ["plan", "offer", "package", "create", "price", "data", "contract"]):
-        return "offer"
-    if any(k in q for k in ["error", "anomaly", "complaint", "issue", "trouble", "outage", "degradation"]):
-        return "assurance"
-    if any(k in q for k in ["competitor", "compete", "response", "market", "strategy"]):
-        return "strategy"
+    # Order
+    if any(k in q for k in ["order", "activate", "provision", "fulfillment"]):
+        return "order"
+    # Trouble
+    if any(k in q for k in ["error", "anomaly", "complaint", "issue", "trouble", "outage", "degradation", "technical"]):
+        return "trouble"
     return "greeter"
 
 
