@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Guardian Portal -- Agentic BSS</title>
+<style>
+:root{--bg:#0a0e17;--panel:#111827;--border:#1e293b;--text:#e2e8f0;--muted:#64748b;--accent:#ef4444;--green:#10b981;--amber:#f59e0b;--blue:#3b82f6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:sans-serif;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+.topnav{height:44px;background:var(--panel);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:12px}
+.topnav-logo{font-weight:700;color:var(--accent)}
+.main{display:flex;flex:1;overflow:hidden}
+.panel-left{width:260px;background:var(--panel);border-right:1px solid var(--border);padding:12px;overflow-y:auto}
+.panel-left h3{font-size:11px;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
+.stat-card{background:#0f172a;border:1px solid var(--border);border-radius:8px;padding:14px;margin-bottom:10px;text-align:center}
+.stat-val{font-size:24px;font-weight:700}
+.stat-lbl{font-size:11px;color:var(--muted);margin-top:4px}
+.panel-center{flex:1;padding:16px;overflow-y:auto}
+.policy-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.policy-card{background:#0f172a;border:1px solid var(--border);border-radius:8px;padding:12px}
+.policy-agent{font-size:12px;font-weight:700;margin-bottom:4px}
+.policy-desc{font-size:11px;color:var(--muted);margin-bottom:8px}
+.policy-tier{font-size:10px;padding:2px 8px;border-radius:10px;display:inline-block;font-weight:700;margin-bottom:4px}
+.tier1{background:rgba(16,185,129,0.15);color:var(--green)}
+.tier2{background:rgba(59,130,246,0.15);color:var(--blue)}
+.tier3{background:rgba(245,158,11,0.15);color:var(--amber)}
+.tier4{background:rgba(239,68,68,0.15);color:var(--accent)}
+.panel-right{width:320px;background:var(--panel);border-left:1px solid var(--border);padding:12px;overflow-y:auto}
+.audit-row{padding:8px 0;border-bottom:1px solid var(--border);font-size:11px}
+.audit-time{color:var(--muted)}
+.audit-agent{color:var(--accent)}
+.audit-action{color:var(--blue)}
+</style>
+</head>
+<body>
+<div class="topnav">
+  <div class="topnav-logo">Guardian Portal</div>
+  <div style="color:var(--muted);font-size:12px">Policy enforcement, tiered autonomy, audit trail</div>
+</div>
+<div class="main">
+  <div class="panel-left">
+    <h3>Risk Overview</h3>
+    <div class="stat-card">
+      <div class="stat-val" style="color:var(--green)">98.7%</div>
+      <div class="stat-lbl">Policy Compliance</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" style="color:var(--amber)">3</div>
+      <div class="stat-lbl">Pending Approvals</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" style="color:var(--accent)">0</div>
+      <div class="stat-lbl">Critical Violations</div>
+    </div>
+    <h3>Approval Metrics (24h)</h3>
+    <div class="stat-card">
+      <div class="stat-val" style="color:var(--blue)">142</div>
+      <div class="stat-lbl">Auto-Approved (Tier 1-2)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" style="color:var(--amber)">18</div>
+      <div class="stat-lbl">Human Approved (Tier 3)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" style="color:var(--accent)">2</div>
+      <div class="stat-lbl">Dual Approved (Tier 4)</div>
+    </div>
+  </div>
+  <div class="panel-center">
+    <h3 style="font-size:12px;text-transform:uppercase;color:var(--muted);margin-bottom:12px">Policy Matrix</h3>
+    <div class="policy-grid" id="policyGrid"></div>
+  </div>
+  <div class="panel-right">
+    <h3 style="font-size:12px;text-transform:uppercase;color:var(--muted);margin-bottom:12px">Audit Trail</h3>
+    <div id="auditList"></div>
+  </div>
+</div>
+<script>
+const API = window.location.origin + '/api';
+const policies = [
+  {agent:'GreeterAgent', action:'route_intent', tier:1, auto:true, desc:'Auto-route customer intent to specialist agent'},
+  {agent:'SalesAssistAgent', action:'generate_quote', tier:2, auto:true, desc:'Auto-approve quotes under $5,000'},
+  {agent:'SalesAssistAgent', action:'apply_discount', tier:3, auto:false, desc:'Require approval for discounts over $1,000'},
+  {agent:'BillingSupportAgent', action:'issue_credit', tier:3, auto:false, desc:'Require approval for credits over $500'},
+  {agent:'BillingSupportAgent', action:'issue_credit', tier:4, auto:false, dual:true, desc:'Require dual approval for credits over $2,000'},
+  {agent:'OrderOrchestratorAgent', action:'activate_service', tier:3, auto:false, desc:'Require approval before service activation'},
+  {agent:'TroubleResolutionAgent', action:'execute_fix', tier:3, auto:false, desc:'Require approval for automated remediation scripts'},
+  {agent:'TroubleResolutionAgent', action:'execute_fix', tier:4, auto:false, dual:true, desc:'Require dual approval for fixes affecting >1000 customers'},
+];
+const grid = document.getElementById('policyGrid');
+policies.forEach(p => {
+  const div = document.createElement('div');
+  div.className = 'policy-card';
+  div.innerHTML = `
+    <div class="policy-agent">${p.agent}</div>
+    <div class="policy-desc">${p.desc}</div>
+    <span class="policy-tier tier${p.tier}">Tier ${p.tier}</span>
+    <div style="font-size:10px;color:var(--muted);margin-top:4px">${p.auto ? 'Auto-approve' : (p.dual ? 'Dual approval required' : 'Human approval required')}</div>
+  `;
+  grid.appendChild(div);
+});
+
+async function loadAudit() {
+  try {
+    const r = await fetch(API + '/agents/logs?limit=30');
+    const j = await r.json();
+    const list = document.getElementById('auditList');
+    list.innerHTML = '';
+    if (!j.success) return;
+    j.data.forEach(l => {
+      const div = document.createElement('div');
+      div.className = 'audit-row';
+      const t = l.timestamp ? l.timestamp.split('T')[1].split('.')[0] : '--:--';
+      div.innerHTML = `<span class="audit-time">${t}</span> <span class="audit-agent">${l.agent}</span> <span class="audit-action">${l.action}</span> ${l.detail || ''}`;
+      list.appendChild(div);
+    });
+  } catch(e) {}
+}
+loadAudit();
+setInterval(loadAudit, 5000);
+</script>
+</body>
+</html>

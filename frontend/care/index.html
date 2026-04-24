@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Care Console -- Agentic BSS</title>
+<style>
+:root{--sf-blue:#0176d3;--sf-blue-dark:#014486;--sf-light:#f3f3f3;--sf-border:#dddbda;--sf-text:#181818;--sf-muted:#706e6b;--sf-green:#2e844a;--sf-red:#c23934;--sf-amber:#dd7a01;--sf-purple:#9050e9;--sf-bg:#fff;--sf-sidebar:#fafaf9;--sf-hover:#f3f2f2}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--sf-bg);color:var(--sf-text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;height:100vh;overflow:hidden;display:flex;flex-direction:column;font-size:13px}
+/* Top Nav */
+.topnav{height:48px;background:var(--sf-blue);display:flex;align-items:center;padding:0 16px;color:#fff;gap:16px;flex-shrink:0}
+.topnav-logo{font-weight:700;font-size:15px;letter-spacing:-0.3px}
+.topnav-spacer{flex:1}
+.topnav-search{background:rgba(255,255,255,0.15);border:none;border-radius:4px;padding:6px 12px;color:#fff;font-size:13px;width:280px;outline:none}
+.topnav-search::placeholder{color:rgba(255,255,255,0.6)}
+.topnav-icon{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:4px;cursor:pointer;transition:background .15s;font-size:16px}
+.topnav-icon:hover{background:rgba(255,255,255,0.1)}
+/* Main */
+.main{display:flex;flex:1;overflow:hidden}
+/* Left: Case Queue */
+.panel-left{width:280px;background:var(--sf-sidebar);border-right:1px solid var(--sf-border);display:flex;flex-direction:column}
+.panel-header{height:40px;border-bottom:1px solid var(--sf-border);display:flex;align-items:center;padding:0 12px;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:0.5px;color:var(--sf-muted)}
+.queue-list{flex:1;overflow-y:auto;padding:8px}
+.case-card{background:#fff;border:1px solid var(--sf-border);border-radius:6px;padding:10px 12px;margin-bottom:8px;cursor:pointer;transition:all .15s;position:relative}
+.case-card:hover{border-color:var(--sf-blue);box-shadow:0 2px 6px rgba(1,118,211,0.08)}
+.case-card.active{border-color:var(--sf-blue);box-shadow:inset 3px 0 0 var(--sf-blue)}
+.case-priority{position:absolute;top:0;left:0;width:3px;height:100%;border-radius:6px 0 0 6px}
+.p-critical{background:var(--sf-red)}.p-high{background:var(--sf-amber)}.p-medium{background:var(--sf-blue)}.p-low{background:var(--sf-green)}
+.case-id{font-size:11px;color:var(--sf-muted);margin-bottom:2px}
+.case-subject{font-weight:600;font-size:13px;margin-bottom:4px;line-height:1.3}
+.case-meta{display:flex;gap:8px;font-size:11px;color:var(--sf-muted)}
+.case-tag{font-size:10px;padding:1px 6px;border-radius:10px;background:var(--sf-light)}
+.case-sla{font-size:10px;color:var(--sf-red);font-weight:600}
+/* Center */
+.panel-center{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.c360-header{background:#fff;border-bottom:1px solid var(--sf-border);padding:14px 16px;display:flex;gap:16px;align-items:center}
+.c360-avatar{width:44px;height:44px;border-radius:50%;background:var(--sf-blue);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700}
+.c360-info{flex:1}
+.c360-name{font-size:16px;font-weight:700;margin-bottom:2px}
+.c360-meta{display:flex;gap:12px;font-size:12px;color:var(--sf-muted)}
+.c360-badges{display:flex;gap:6px}
+.c360-badge{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:600}
+.badge-premium{background:#eef4ff;color:var(--sf-blue)}.badge-atrisk{background:#fef1f1;color:var(--sf-red)}.badge-loyal{background:#f1f8f4;color:var(--sf-green)}
+.c360-metrics{display:flex;gap:16px}
+.c360-metric{text-align:center}
+.c360-metric-val{font-size:15px;font-weight:700}
+.c360-metric-lbl{font-size:10px;color:var(--sf-muted);text-transform:uppercase}
+/* Conversation */
+.conv-area{flex:1;overflow-y:auto;padding:16px;background:#fafaf9}
+.msg-row{display:flex;margin-bottom:12px}
+.msg-user{justify-content:flex-end}
+.msg-bubble{max-width:75%;padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.5}
+.msg-user .msg-bubble{background:var(--sf-blue);color:#fff;border-radius:12px 12px 2px 12px}
+.msg-agent .msg-bubble{background:#fff;border:1px solid var(--sf-border);color:var(--sf-text);border-radius:12px 12px 12px 2px}
+.msg-agent-name{font-size:11px;color:var(--sf-muted);margin-bottom:2px;padding-left:4px}
+/* Input */
+.input-area{padding:12px 16px;border-top:1px solid var(--sf-border);background:#fff}
+.input-row{display:flex;gap:8px;align-items:flex-end}
+.input-field{flex:1;border:1px solid var(--sf-border);border-radius:6px;padding:10px 12px;font-size:13px;outline:none;resize:none;min-height:40px;max-height:120px;font-family:inherit}
+.input-field:focus{border-color:var(--sf-blue);box-shadow:0 0 0 2px rgba(1,118,211,0.15)}
+.btn-send{padding:10px 18px;background:var(--sf-blue);color:#fff;border:none;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer}
+.btn-send:hover{background:var(--sf-blue-dark)}
+/* Right: AI Copilot */
+.panel-right{width:300px;background:var(--sf-sidebar);border-left:1px solid var(--sf-border);display:flex;flex-direction:column}
+.copilot-header{height:40px;border-bottom:1px solid var(--sf-border);display:flex;align-items:center;padding:0 12px;font-weight:600;font-size:12px}
+.copilot-header::before{content:'AI';background:var(--sf-purple);color:#fff;font-size:9px;padding:2px 6px;border-radius:4px;margin-right:8px;font-weight:700}
+.copilot-body{flex:1;overflow-y:auto;padding:12px}
+.suggestion-card{background:#fff;border:1px solid var(--sf-border);border-radius:8px;padding:12px;margin-bottom:10px;transition:all .15s}
+.suggestion-card:hover{border-color:var(--sf-purple);box-shadow:0 2px 8px rgba(144,80,233,0.08)}
+.suggestion-title{font-size:12px;font-weight:700;margin-bottom:4px;color:var(--sf-text)}
+.suggestion-desc{font-size:11px;color:var(--sf-muted);line-height:1.4;margin-bottom:8px}
+.suggestion-actions{display:flex;gap:6px}
+.btn-sugg{flex:1;padding:5px 0;border-radius:4px;border:1px solid var(--sf-border);background:#fff;font-size:11px;font-weight:600;cursor:pointer;transition:all .15s}
+.btn-sugg:hover{border-color:var(--sf-blue);color:var(--sf-blue)}
+.btn-sugg-primary{background:var(--sf-blue);color:#fff;border-color:var(--sf-blue)}
+.btn-sugg-primary:hover{background:var(--sf-blue-dark)}
+.nba-card{background:linear-gradient(135deg,#eef4ff,#f3e8ff);border:1px solid #d7e4ff;border-radius:8px;padding:10px 12px;margin-bottom:10px}
+.nba-title{font-size:11px;font-weight:700;color:var(--sf-blue);margin-bottom:4px}
+.nba-desc{font-size:11px;color:var(--sf-muted);line-height:1.4}
+.kb-item{padding:8px 0;border-bottom:1px solid var(--sf-border);cursor:pointer}
+.kb-item:last-child{border-bottom:none}
+.kb-title{font-size:12px;color:var(--sf-blue);font-weight:600}
+.kb-desc{font-size:11px;color:var(--sf-muted);margin-top:2px}
+/* Thinking overlay */
+.thinking-box{background:#fff;border:1px solid var(--sf-border);border-radius:8px;padding:10px;margin-bottom:10px}
+.thinking-header{font-size:10px;font-weight:700;color:var(--sf-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px}
+.thinking-step{padding:6px 0;border-left:2px solid var(--sf-blue);padding-left:8px;margin-bottom:4px;font-size:11px;line-height:1.4}
+.step-label{font-size:9px;font-weight:700;text-transform:uppercase;color:var(--sf-blue);margin-bottom:1px}
+/* Scrollbar */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#d8dde6;border-radius:3px}
+</style>
+</head>
+<body>
+<!-- TOP NAV -->
+<div class="topnav">
+  <div class="topnav-logo">Agentic BSS -- Care Console</div>
+  <div class="topnav-spacer"></div>
+  <input type="text" class="topnav-search" placeholder="Search cases, customers, knowledge articles...">
+  <div class="topnav-icon">&#128276;</div>
+  <div class="topnav-icon">&#128100;</div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- LEFT: Case Queue -->
+  <div class="panel-left">
+    <div class="panel-header">Case Queue (3)</div>
+    <div class="queue-list" id="caseQueue"></div>
+  </div>
+
+  <!-- CENTER: Customer 360 + Conversation -->
+  <div class="panel-center">
+    <div class="c360-header" id="c360Header">
+      <div class="c360-avatar">A</div>
+      <div class="c360-info">
+        <div class="c360-name">Alice Johnson</div>
+        <div class="c360-meta">Premium | 3 Active Services | LTV $12,400</div>
+      </div>
+      <div class="c360-badges">
+        <span class="c360-badge badge-premium">Premium</span>
+        <span class="c360-badge badge-loyal">Loyal</span>
+      </div>
+      <div class="c360-metrics">
+        <div class="c360-metric"><div class="c360-metric-val" style="color:var(--sf-green)">8.5</div><div class="c360-metric-lbl">CSAT</div></div>
+        <div class="c360-metric"><div class="c360-metric-val" style="color:var(--sf-blue)">12%</div><div class="c360-metric-lbl">Churn Risk</div></div>
+        <div class="c360-metric"><div class="c360-metric-val" style="color:var(--sf-amber)">0</div><div class="c360-metric-lbl">Open Cases</div></div>
+      </div>
+    </div>
+    <div class="conv-area" id="chatArea">
+      <div class="msg-row msg-agent">
+        <div>
+          <div class="msg-agent-name">GreeterAgent</div>
+          <div class="msg-bubble">Welcome to Agentic BSS Care Console. I can help with billing inquiries, technical issues, or service upgrades. What can I assist you with today?</div>
+        </div>
+      </div>
+    </div>
+    <div class="input-area">
+      <div class="input-row">
+        <textarea class="input-field" id="userInput" rows="1" placeholder="Type a message or select a case..." onkeypress="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}"></textarea>
+        <button class="btn-send" id="sendBtn" onclick="sendMessage()">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: AI Copilot -->
+  <div class="panel-right">
+    <div class="copilot-header">Copilot Suggestions</div>
+    <div class="copilot-body" id="copilotBody">
+      <div class="nba-card">
+        <div class="nba-title">Next Best Action</div>
+        <div class="nba-desc">Customer has no open cases. Proactive outreach on 5G upgrade may increase ARPU by $12/mo.</div>
+      </div>
+      <div class="suggestion-card">
+        <div class="suggestion-title">Apply Retention Offer</div>
+        <div class="suggestion-desc">If churn risk exceeds 40%, auto-offer 20% discount for 6 months. Requires Tier 3 approval.</div>
+        <div class="suggestion-actions">
+          <button class="btn-sugg btn-sugg-primary" onclick="applySuggestion('retention')">Apply</button>
+          <button class="btn-sugg" onclick="dismissSuggestion(this)">Dismiss</button>
+        </div>
+      </div>
+      <div class="suggestion-card">
+        <div class="suggestion-title">Escalate to L2</div>
+        <div class="suggestion-desc">Technical issues with speed degradation typically require network engineering review.</div>
+        <div class="suggestion-actions">
+          <button class="btn-sugg btn-sugg-primary" onclick="applySuggestion('escalate')">Escalate</button>
+          <button class="btn-sugg" onclick="dismissSuggestion(this)">Dismiss</button>
+        </div>
+      </div>
+      <div style="font-size:11px;font-weight:700;color:var(--sf-muted);margin:12px 0 8px;text-transform:uppercase;letter-spacing:0.5px">Knowledge Articles</div>
+      <div class="kb-item" onclick="insertKb('Duplicate charges are typically resolved within 24 hours. Verify cycle date and payment gateway logs.')">
+        <div class="kb-title">KB-2041: Duplicate Charge Resolution</div>
+        <div class="kb-desc">Step-by-step guide for identifying and reversing duplicate billing charges.</div>
+      </div>
+      <div class="kb-item" onclick="insertKb('5G speed degradation can result from tower congestion, SIM incompatibility, or plan throttling. Run diagnostics first.')">
+        <div class="kb-title">KB-3089: 5G Speed Troubleshooting</div>
+        <div class="kb-desc">Diagnostic checklist for reported speed issues on 5G plans.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script>
+const API = window.location.origin + '/api';
+let currentCaseId = null;
+let currentCustomerId = 'CUST001';
+let currentSession = '';
+
+// === HELPERS ===
+const $ = id => document.getElementById(id);
+
+// === LOAD CASE QUEUE ===
+async function loadCases() {
+  try {
+    const r = await fetch(API + '/cases');
+    const j = await r.json();
+    if (!j.success) return;
+    const list = $('caseQueue');
+    list.innerHTML = '';
+    j.data.forEach(c => {
+      const div = document.createElement('div');
+      div.className = 'case-card' + (c.id === currentCaseId ? ' active' : '');
+      div.onclick = () => selectCase(c);
+      const pClass = c.priority === 'critical' ? 'p-critical' : c.priority === 'high' ? 'p-high' : c.priority === 'medium' ? 'p-medium' : 'p-low';
+      div.innerHTML = `
+        <div class="case-priority ${pClass}"></div>
+        <div class="case-id">${c.id} | ${c.case_type.replace('_',' ')}</div>
+        <div class="case-subject">${c.subject}</div>
+        <div class="case-meta">
+          <span class="case-tag">${c.status.replace('_',' ')}</span>
+          <span class="case-tag" style="text-transform:capitalize">${c.priority}</span>
+          ${c.sla_deadline ? '<span class="case-sla">SLA: ' + formatSla(c.sla_deadline) + '</span>' : ''}
+        </div>
+      `;
+      list.appendChild(div);
+    });
+  } catch(e) {}
+}
+
+function formatSla(iso) {
+  const diff = new Date(iso) - new Date();
+  if (diff < 0) return 'Overdue';
+  const h = Math.floor(diff / 3600000);
+  return h + 'h left';
+}
+
+async function selectCase(c) {
+  currentCaseId = c.id;
+  currentCustomerId = c.customer_id;
+  loadCases(); // refresh active state
+  // Load customer 360
+  try {
+    const r = await fetch(API + '/customers/' + c.customer_id);
+    const j = await r.json();
+    if (j.success) renderCustomer360(j.data);
+  } catch(e) {}
+  // Add case context to chat
+  addSystemMsg(`Case ${c.id} loaded. ${c.subject}`);
+}
+
+function renderCustomer360(c) {
+  const badges = [];
+  if (c.segment) badges.push('<span class="c360-badge badge-premium">' + c.segment + '</span>');
+  if (c.churn_risk > 0.4) badges.push('<span class="c360-badge badge-atrisk">At Risk</span>');
+  else badges.push('<span class="c360-badge badge-loyal">Healthy</span>');
+  $('c360Header').innerHTML = `
+    <div class="c360-avatar">${c.name.charAt(0)}</div>
+    <div class="c360-info">
+      <div class="c360-name">${c.name}</div>
+      <div class="c360-meta">${c.segment} | ${c.active_services} Active Services | LTV $${c.lifetime_value.toLocaleString()}</div>
+    </div>
+    <div class="c360-badges">${badges.join('')}</div>
+    <div class="c360-metrics">
+      <div class="c360-metric"><div class="c360-metric-val" style="color:${c.satisfaction>=7?'var(--sf-green)':'var(--sf-red)'}">${c.satisfaction}</div><div class="c360-metric-lbl">CSAT</div></div>
+      <div class="c360-metric"><div class="c360-metric-val" style="color:${c.churn_risk<0.3?'var(--sf-green)':'var(--sf-amber)'}">${Math.round(c.churn_risk*100)}%</div><div class="c360-metric-lbl">Churn Risk</div></div>
+      <div class="c360-metric"><div class="c360-metric-val" style="color:var(--sf-blue)">${c.open_cases}</div><div class="c360-metric-lbl">Open Cases</div></div>
+    </div>
+  `;
+}
+
+// === CHAT ===
+function addSystemMsg(text) {
+  const div = document.createElement('div');
+  div.className = 'msg-row msg-agent';
+  div.innerHTML = `<div><div class="msg-agent-name">System</div><div class="msg-bubble">${text}</div></div>`;
+  $('chatArea').appendChild(div);
+  $('chatArea').scrollTop = $('chatArea').scrollHeight;
+}
+
+function addUserMsg(text) {
+  const div = document.createElement('div');
+  div.className = 'msg-row msg-user';
+  div.innerHTML = `<div class="msg-bubble">${text}</div>`;
+  $('chatArea').appendChild(div);
+  $('chatArea').scrollTop = $('chatArea').scrollHeight;
+}
+
+function addAgentReply(title, steps, replyHtml) {
+  const box = document.createElement('div');
+  box.className = 'thinking-box';
+  let html = `<div class="thinking-header">${title}</div>`;
+  steps.forEach(s => {
+    html += `<div class="thinking-step"><div class="step-label">${s.label}</div>${s.content}</div>`;
+  });
+  if (replyHtml) {
+    html += `<div class="thinking-step" style="border-left-color:var(--sf-green)"><div class="step-label" style="color:var(--sf-green)">RESPONSE</div>${replyHtml}</div>`;
+  }
+  box.innerHTML = html;
+  const wrap = document.createElement('div');
+  wrap.className = 'msg-row msg-agent';
+  wrap.innerHTML = `<div><div class="msg-agent-name">${title.split('|')[0].trim()}</div><div class="msg-bubble" style="padding:0;border:none;background:transparent">${box.outerHTML}</div></div>`;
+  $('chatArea').appendChild(wrap);
+  $('chatArea').scrollTop = $('chatArea').scrollHeight;
+}
+
+async function sendMessage() {
+  const input = $('userInput');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  addUserMsg(text);
+  $('sendBtn').disabled = true;
+  $('sendBtn').textContent = '...';
+
+  try {
+    const r = await fetch(API + '/chat/send', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({message: text, session_id: currentSession, customer_id: currentCustomerId, case_id: currentCaseId})
+    });
+    const j = await r.json();
+    $('sendBtn').disabled = false;
+    $('sendBtn').textContent = 'Send';
+    if (!j.success) {
+      addSystemMsg('Error: ' + j.message);
+      return;
+    }
+    const d = j.data;
+    currentSession = d.session_id || currentSession;
+    addAgentReply(`${d.agent_name} | NLP`, d.thinking_steps || [], d.reply.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>'));
+    // Refresh cases if new case created
+    if (d.workspace_data && d.workspace_data.case_id) {
+      currentCaseId = d.workspace_data.case_id;
+      loadCases();
+    }
+  } catch (e) {
+    $('sendBtn').disabled = false;
+    $('sendBtn').textContent = 'Send';
+    addSystemMsg('Network error. Please ensure the backend is running on port 8000.');
+  }
+}
+
+// === COPILOT ACTIONS ===
+function applySuggestion(type) {
+  if (type === 'retention') {
+    addSystemMsg('AI Copilot: Retention offer (20% off 6mo) prepared. Awaiting Tier 3 Guardian approval.');
+  } else if (type === 'escalate') {
+    addSystemMsg('AI Copilot: Case escalated to L2 Network Engineering. ETA: 30 minutes.');
+  }
+}
+function dismissSuggestion(btn) {
+  btn.closest('.suggestion-card').remove();
+}
+function insertKb(text) {
+  $('userInput').value = text;
+}
+
+// === INIT ===
+loadCases();
+// Load first customer
+fetch(API + '/customers/CUST001').then(r=>r.json()).then(j=>{if(j.success)renderCustomer360(j.data)});
+</script>
+</body>
+</html>

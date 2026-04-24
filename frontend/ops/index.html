@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BSS Ops Center -- Agentic BSS</title>
+<style>
+:root{--bg:#0a0e17;--bg-card:#111827;--bg-panel:#0f172a;--border:#1e293b;--text:#e2e8f0;--muted:#64748b;--accent:#00d4aa;--blue:#3b82f6;--purple:#8b5cf6;--amber:#f59e0b;--red:#ef4444;--green:#10b981;--cyan:#06b6d4;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;height:100vh;overflow:hidden;display:flex;flex-direction:column;font-size:13px}
+/* Top Nav */
+.topnav{height:44px;background:var(--bg-card);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:16px;flex-shrink:0}
+.topnav-logo{font-weight:700;font-size:14px;color:var(--accent);letter-spacing:-0.3px}
+.topnav-spacer{flex:1}
+.topnav-kpi{display:flex;gap:20px}
+.kpi-item{display:flex;align-items:center;gap:6px;font-size:12px}
+.kpi-val{font-weight:700;font-size:13px}
+.kpi-lbl{color:var(--muted);font-size:11px}
+.kpi-dot{width:6px;height:6px;border-radius:50%}
+/* Main */
+.main{display:flex;flex:1;overflow:hidden}
+/* Left: Agent Status */
+.panel-left{width:220px;background:var(--bg-panel);border-right:1px solid var(--border);display:flex;flex-direction:column}
+.panel-header{height:36px;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 12px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;color:var(--muted)}
+.agent-list{flex:1;overflow-y:auto;padding:8px}
+.agent-row{display:flex;align-items:center;gap:8px;padding:8px;border-radius:6px;margin-bottom:4px;cursor:pointer;transition:background .15s}
+.agent-row:hover{background:var(--border)}
+.agent-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green)}
+.agent-dot.busy{background:var(--amber);box-shadow:0 0 6px var(--amber)}
+.agent-dot.offline{background:var(--red);box-shadow:0 0 6px var(--red)}
+.agent-info{flex:1}
+.agent-name{font-size:12px;font-weight:600}
+.agent-role{font-size:10px;color:var(--muted)}
+.agent-health{font-size:10px;color:var(--green);font-weight:700}
+/* Center: Topology + Workflows */
+.panel-center{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topo-area{flex:1;position:relative;background:radial-gradient(circle at 50% 50%,#0f172a 0%,#0a0e17 100%);overflow:hidden}
+.topo-title{position:absolute;top:12px;left:16px;font-size:12px;font-weight:700;color:var(--muted);z-index:10}
+.topo-canvas{width:100%;height:100%}
+.workflow-area{height:180px;background:var(--bg-panel);border-top:1px solid var(--border);overflow-y:auto;padding:12px}
+.wf-title{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.wf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.wf-card{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:10px}
+.wf-id{font-size:10px;color:var(--muted);margin-bottom:2px}
+.wf-name{font-size:12px;font-weight:700;margin-bottom:4px}
+.wf-state{font-size:11px;color:var(--accent);margin-bottom:4px}
+.wf-bar{height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.wf-bar-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--accent));transition:width .3s}
+/* Right: Approval Queue */
+.panel-right{width:360px;background:var(--bg-panel);border-left:1px solid var(--border);display:flex;flex-direction:column}
+.queue-header{height:36px;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 12px;font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted)}
+.queue-list{flex:1;overflow-y:auto;padding:8px}
+.approval-card{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:8px;position:relative;overflow:hidden}
+.approval-card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%}
+.approval-card.tier1::before{background:var(--green)}
+.approval-card.tier2::before{background:var(--blue)}
+.approval-card.tier3::before{background:var(--amber)}
+.approval-card.tier4::before{background:var(--red)}
+.approval-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.approval-agent{font-size:12px;font-weight:700}
+.approval-tier{font-size:10px;padding:2px 8px;border-radius:10px;background:var(--border);font-weight:700}
+.approval-target{font-size:11px;color:var(--muted);margin-bottom:6px}
+.approval-risk{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.risk-bar{flex:1;height:4px;background:var(--border);border-radius:2px;overflow:hidden}
+.risk-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--amber),var(--red))}
+.approval-actions{display:flex;gap:6px}
+.btn-appr{flex:1;padding:6px;border-radius:4px;border:none;font-size:11px;font-weight:700;cursor:pointer}
+.btn-appr-approve{background:var(--green);color:#fff}
+.btn-appr-reject{background:var(--red);color:#fff}
+.btn-appr-dual{background:var(--amber);color:#000}
+/* Scrollbar */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#334155;border-radius:3px}
+</style>
+</head>
+<body>
+<!-- TOP NAV -->
+<div class="topnav">
+  <div class="topnav-logo">BSS Ops Center</div>
+  <div class="topnav-spacer"></div>
+  <div class="topnav-kpi">
+    <div class="kpi-item"><span class="kpi-dot" style="background:var(--green)"></span><span class="kpi-val" id="kpiAgents">7/7</span><span class="kpi-lbl">Agents Healthy</span></div>
+    <div class="kpi-item"><span class="kpi-dot" style="background:var(--blue)"></span><span class="kpi-val" id="kpiThroughput">24</span><span class="kpi-lbl">Req/min</span></div>
+    <div class="kpi-item"><span class="kpi-dot" style="background:var(--amber)"></span><span class="kpi-val" id="kpiQueue">0</span><span class="kpi-lbl">Pending Approval</span></div>
+    <div class="kpi-item"><span class="kpi-dot" style="background:var(--purple)"></span><span class="kpi-val" id="kpiSla">98.4%</span><span class="kpi-lbl">SLA Compliance</span></div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- LEFT: Agent Status -->
+  <div class="panel-left">
+    <div class="panel-header">Agent Swarm</div>
+    <div class="agent-list" id="agentList"></div>
+  </div>
+
+  <!-- CENTER: Topology + Workflows -->
+  <div class="panel-center">
+    <div class="topo-area">
+      <div class="topo-title">Agent Swarm Topology -- Live</div>
+      <canvas class="topo-canvas" id="topoCanvas"></canvas>
+    </div>
+    <div class="workflow-area">
+      <div class="wf-title">Active E2E Workflows</div>
+      <div class="wf-grid" id="wfGrid"></div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Approval Queue -->
+  <div class="panel-right">
+    <div class="queue-header">Approval Queue</div>
+    <div class="queue-list" id="queueList"></div>
+  </div>
+
+</div>
+<script>
+const API = window.location.origin + '/api';
+
+// === AGENT LIST ===
+async function loadAgents() {
+  try {
+    const r = await fetch(API + '/agents');
+    const j = await r.json();
+    if (!j.success) return;
+    const list = document.getElementById('agentList');
+    list.innerHTML = '';
+    j.data.forEach(a => {
+      const div = document.createElement('div');
+      div.className = 'agent-row';
+      const dotClass = a.status === 'ready' ? '' : (a.status === 'busy' ? 'busy' : 'offline');
+      div.innerHTML = `
+        <div class="agent-dot ${dotClass}"></div>
+        <div class="agent-info">
+          <div class="agent-name">${a.name}</div>
+          <div class="agent-role">${a.etom_mapping || a.role}</div>
+        </div>
+        <div class="agent-health">${a.status === 'ready' ? 'OK' : a.status.toUpperCase()}</div>
+      `;
+      list.appendChild(div);
+    });
+    const healthy = j.data.filter(a => a.status === 'ready').length;
+    document.getElementById('kpiAgents').textContent = healthy + '/' + j.data.length;
+  } catch(e) {}
+}
+
+// === TOPOLOGY CANVAS ===
+const canvas = document.getElementById('topoCanvas');
+const ctx = canvas.getContext('2d');
+let nodes = [];
+let edges = [];
+
+function resizeCanvas() {
+  const parent = canvas.parentElement;
+  canvas.width = parent.clientWidth;
+  canvas.height = parent.clientHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function initTopology() {
+  const cx = canvas.width / 2;
+  const cy = canvas.height / 2;
+  nodes = [
+    {id: 'Orchestrator', x: cx, y: cy, r: 28, color: '#00d4aa', label: 'Orchestrator'},
+    {id: 'Greeter', x: cx - 140, y: cy - 100, r: 18, color: '#3b82f6', label: 'Greeter'},
+    {id: 'Sales', x: cx + 140, y: cy - 100, r: 18, color: '#f59e0b', label: 'Sales'},
+    {id: 'Order', x: cx + 180, y: cy + 40, r: 18, color: '#8b5cf6', label: 'Order'},
+    {id: 'Billing', x: cx - 180, y: cy + 40, r: 18, color: '#ec4899', label: 'Billing'},
+    {id: 'Trouble', x: cx, y: cy + 140, r: 18, color: '#ef4444', label: 'Trouble'},
+    {id: 'Guardian', x: cx + 80, y: cy - 180, r: 16, color: '#10b981', label: 'Guardian'},
+  ];
+  edges = [
+    {from: 'Orchestrator', to: 'Greeter'},
+    {from: 'Orchestrator', to: 'Sales'},
+    {from: 'Orchestrator', to: 'Order'},
+    {from: 'Orchestrator', to: 'Billing'},
+    {from: 'Orchestrator', to: 'Trouble'},
+    {from: 'Greeter', to: 'Sales'},
+    {from: 'Greeter', to: 'Billing'},
+    {from: 'Greeter', to: 'Trouble'},
+    {from: 'Sales', to: 'Order'},
+    {from: 'Order', to: 'Billing'},
+    {from: 'Trouble', to: 'Billing'},
+    {from: 'Guardian', to: 'Orchestrator'},
+    {from: 'Guardian', to: 'Order'},
+    {from: 'Guardian', to: 'Trouble'},
+  ];
+}
+
+let time = 0;
+function drawTopology() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  time += 0.01;
+
+  // Draw edges with animated particles
+  edges.forEach(e => {
+    const n1 = nodes.find(n => n.id === e.from);
+    const n2 = nodes.find(n => n.id === e.to);
+    if (!n1 || !n2) return;
+    ctx.beginPath();
+    ctx.moveTo(n1.x, n1.y);
+    ctx.lineTo(n2.x, n2.y);
+    ctx.strokeStyle = 'rgba(51,65,85,0.5)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // Animated particle
+    const t = (Math.sin(time + n1.x * 0.01) + 1) / 2;
+    const px = n1.x + (n2.x - n1.x) * t;
+    const py = n1.y + (n2.y - n1.y) * t;
+    ctx.beginPath();
+    ctx.arc(px, py, 2, 0, Math.PI * 2);
+    ctx.fillStyle = n1.color;
+    ctx.fill();
+  });
+
+  // Draw nodes
+  nodes.forEach(n => {
+    // Glow
+    const grad = ctx.createRadialGradient(n.x, n.y, n.r * 0.5, n.x, n.y, n.r * 2);
+    grad.addColorStop(0, n.color + '40');
+    grad.addColorStop(1, 'transparent');
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, n.r * 2, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    // Circle
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+    ctx.fillStyle = '#0f172a';
+    ctx.fill();
+    ctx.strokeStyle = n.color;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Label
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(n.label, n.x, n.y + n.r + 14);
+  });
+
+  requestAnimationFrame(drawTopology);
+}
+
+// === WORKFLOWS ===
+async function loadWorkflows() {
+  try {
+    const r = await fetch(API + '/workflows');
+    const j = await r.json();
+    const grid = document.getElementById('wfGrid');
+    grid.innerHTML = '';
+    if (!j.success || !j.data || j.data.length === 0) {
+      grid.innerHTML = '<div style="color:var(--muted);font-size:12px;padding:8px">No active workflows. Start one from the API.</div>';
+      return;
+    }
+    j.data.forEach(w => {
+      const div = document.createElement('div');
+      div.className = 'wf-card';
+      const pct = w.current_state === 'COMPLETED' ? 100 : (w.current_state === 'PENDING_APPROVAL' ? 70 : 40);
+      div.innerHTML = `
+        <div class="wf-id">${w.id}</div>
+        <div class="wf-name">${w.name}</div>
+        <div class="wf-state">${w.current_state} | ${w.status}</div>
+        <div class="wf-bar"><div class="wf-bar-fill" style="width:${pct}%"></div></div>
+      `;
+      grid.appendChild(div);
+    });
+  } catch(e) {
+    document.getElementById('wfGrid').innerHTML = '<div style="color:var(--muted);font-size:12px;padding:8px">Workflow data unavailable.</div>';
+  }
+}
+
+// === APPROVAL QUEUE ===
+async function loadApprovals() {
+  try {
+    const r = await fetch(API + '/agents/approvals?limit=20');
+    const j = await r.json();
+    const list = document.getElementById('queueList');
+    list.innerHTML = '';
+    if (!j.success || !j.data || j.data.length === 0) {
+      list.innerHTML = '<div style="color:var(--muted);font-size:12px;padding:12px;text-align:center">No pending approvals. All systems nominal.</div>';
+      document.getElementById('kpiQueue').textContent = '0';
+      return;
+    }
+    document.getElementById('kpiQueue').textContent = j.data.length;
+    j.data.forEach(item => {
+      const div = document.createElement('div');
+      div.className = 'approval-card tier' + item.tier;
+      const riskPct = Math.round((item.risk_score || 0) * 100);
+      div.innerHTML = `
+        <div class="approval-header">
+          <div class="approval-agent">${item.agent_name}</div>
+          <div class="approval-tier">Tier ${item.tier}</div>
+        </div>
+        <div class="approval-target">${item.request_type} | ${item.target_id}</div>
+        <div class="approval-risk">
+          <span style="font-size:10px;color:var(--muted)">Risk</span>
+          <div class="risk-bar"><div class="risk-fill" style="width:${riskPct}%"></div></div>
+          <span style="font-size:10px;font-weight:700">${riskPct}%</span>
+        </div>
+        <div class="approval-actions">
+          <button class="btn-appr btn-appr-approve" onclick="approveReq('${item.id}')">Approve</button>
+          <button class="btn-appr btn-appr-reject" onclick="rejectReq('${item.id}')">Reject</button>
+          ${item.tier >= 4 ? '<button class="btn-appr btn-appr-dual">Dual</button>' : ''}
+        </div>
+      `;
+      list.appendChild(div);
+    });
+  } catch(e) {
+    document.getElementById('queueList').innerHTML = '<div style="color:var(--muted);font-size:12px;padding:12px;text-align:center">Approval queue unavailable.</div>';
+  }
+}
+
+async function approveReq(id) {
+  await fetch(API + '/agents/approvals/' + id + '/approve', {method: 'POST'});
+  loadApprovals();
+}
+async function rejectReq(id) {
+  await fetch(API + '/agents/approvals/' + id + '/reject?reason=Rejected%20from%20Ops%20Center', {method: 'POST'});
+  loadApprovals();
+}
+
+// === INIT ===
+loadAgents();
+loadWorkflows();
+loadApprovals();
+initTopology();
+drawTopology();
+setInterval(() => { loadAgents(); loadWorkflows(); loadApprovals(); }, 5000);
+</script>
+</body>
+</html>

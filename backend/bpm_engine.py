@@ -1,6 +1,6 @@
 """
-Agentic BSS -- Lightweight BPM / Workflow Engine
-State-machine based process orchestration with human approval gates.
+Agentic BSS v0.3 -- BPM / Workflow Engine
+State-machine based E2E process orchestration with eTOM alignment.
 """
 
 import json
@@ -167,7 +167,7 @@ class WorkflowInstance:
 
 
 # ---------------------------------------------------------------------------
-# Pre-defined BSS Process Definitions
+# eTOM-Aligned E2E Process Definitions
 # ---------------------------------------------------------------------------
 
 def build_offer_creation_wf() -> WorkflowDefinition:
@@ -196,6 +196,66 @@ def build_anomaly_remediation_wf() -> WorkflowDefinition:
                                   action=lambda ctx: ctx.update({"executed": True})))
     wd.add_transition(Transition("escalate", "PENDING_APPROVAL", "ESCALATED"))
     wd.add_transition(Transition("close", "EXECUTED", "CLOSED"))
+    return wd
+
+
+def build_order_to_payment_wf() -> WorkflowDefinition:
+    """eTOM E2E: Order-to-Payment (O2P)"""
+    wd = WorkflowDefinition("OrderToPayment", "ORDER_RECEIVED")
+    wd.add_transition(Transition("validate_eligibility", "ORDER_RECEIVED", "ELIGIBILITY_CHECK",
+                                  action=lambda ctx: ctx.update({"eligibility_checked": True})))
+    wd.add_transition(Transition("check_feasibility", "ELIGIBILITY_CHECK", "FEASIBILITY_CHECK",
+                                  guard=lambda ctx: ctx.get("eligibility_passed") is True))
+    wd.add_transition(Transition("reject_eligibility", "ELIGIBILITY_CHECK", "REJECTED"))
+    wd.add_transition(Transition("check_credit", "FEASIBILITY_CHECK", "CREDIT_CHECK",
+                                  guard=lambda ctx: ctx.get("feasibility_passed") is True))
+    wd.add_transition(Transition("reject_feasibility", "FEASIBILITY_CHECK", "REJECTED"))
+    wd.add_transition(Transition("approve_credit", "CREDIT_CHECK", "PENDING_APPROVAL",
+                                  guard=lambda ctx: ctx.get("credit_passed") is True,
+                                  requires_approval=True, approver_role="GuardianAgent"))
+    wd.add_transition(Transition("reject_credit", "CREDIT_CHECK", "REJECTED"))
+    wd.add_transition(Transition("provision", "PENDING_APPROVAL", "PROVISIONING",
+                                  action=lambda ctx: ctx.update({"provisioning_started": True})))
+    wd.add_transition(Transition("activate", "PROVISIONING", "ACTIVATED",
+                                  action=lambda ctx: ctx.update({"activated": True})))
+    wd.add_transition(Transition("generate_bill", "ACTIVATED", "BILLED",
+                                  action=lambda ctx: ctx.update({"billed": True})))
+    wd.add_transition(Transition("complete", "BILLED", "COMPLETED",
+                                  action=lambda ctx: ctx.update({"completed": True})))
+    return wd
+
+
+def build_problem_to_solution_wf() -> WorkflowDefinition:
+    """eTOM E2E: Problem-to-Solution (P2S)"""
+    wd = WorkflowDefinition("ProblemToSolution", "REPORTED")
+    wd.add_transition(Transition("triage", "REPORTED", "TRIAGE",
+                                  action=lambda ctx: ctx.update({"triaged": True})))
+    wd.add_transition(Transition("classify", "TRIAGE", "CLASSIFIED",
+                                  action=lambda ctx: ctx.update({"classified": True})))
+    wd.add_transition(Transition("diagnose", "CLASSIFIED", "DIAGNOSING"))
+    wd.add_transition(Transition("generate_fix", "DIAGNOSING", "FIX_GENERATED"))
+    wd.add_transition(Transition("submit_for_approval", "FIX_GENERATED", "PENDING_APPROVAL",
+                                  requires_approval=True, approver_role="GuardianAgent"))
+    wd.add_transition(Transition("execute_fix", "PENDING_APPROVAL", "RESOLVED",
+                                  action=lambda ctx: ctx.update({"resolved": True})))
+    wd.add_transition(Transition("escalate", "PENDING_APPROVAL", "ESCALATED"))
+    wd.add_transition(Transition("notify_customer", "RESOLVED", "CLOSED",
+                                  action=lambda ctx: ctx.update({"notified": True})))
+    return wd
+
+
+def build_request_to_answer_wf() -> WorkflowDefinition:
+    """eTOM E2E: Request-to-Answer (R2A) -- Customer Self-Service"""
+    wd = WorkflowDefinition("RequestToAnswer", "INQUIRY_RECEIVED")
+    wd.add_transition(Transition("classify_intent", "INQUIRY_RECEIVED", "INTENT_CLASSIFIED",
+                                  action=lambda ctx: ctx.update({"intent_classified": True})))
+    wd.add_transition(Transition("route_to_specialist", "INTENT_CLASSIFIED", "ROUTED",
+                                  action=lambda ctx: ctx.update({"routed": True})))
+    wd.add_transition(Transition("resolve", "ROUTED", "RESOLVED",
+                                  guard=lambda ctx: ctx.get("can_auto_resolve") is True))
+    wd.add_transition(Transition("escalate_to_human", "ROUTED", "ESCALATED",
+                                  guard=lambda ctx: ctx.get("can_auto_resolve") is not True))
+    wd.add_transition(Transition("close", "RESOLVED", "CLOSED"))
     return wd
 
 
@@ -238,3 +298,6 @@ class WorkflowEngine:
 engine = WorkflowEngine()
 engine.register(build_offer_creation_wf())
 engine.register(build_anomaly_remediation_wf())
+engine.register(build_order_to_payment_wf())
+engine.register(build_problem_to_solution_wf())
+engine.register(build_request_to_answer_wf())

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Product Workbench -- Agentic BSS</title>
+<style>
+:root{--bg:#f8f9fa;--panel:#fff;--border:#e5e7eb;--text:#111827;--muted:#6b7280;--accent:#f59e0b;--blue:#3b82f6;--green:#10b981;--red:#ef4444}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:sans-serif;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+.topnav{height:48px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:12px}
+.topnav-logo{font-weight:700;color:var(--accent)}
+.main{display:flex;flex:1;overflow:hidden}
+.panel-left{width:260px;background:#fff;border-right:1px solid var(--border);padding:12px;overflow-y:auto}
+.panel-left h3{font-size:11px;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
+.offer-card{padding:10px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;cursor:pointer;font-size:12px}
+.offer-card:hover{border-color:var(--blue)}
+.offer-card .price{font-weight:700;color:var(--blue)}
+.panel-center{flex:1;padding:16px;overflow-y:auto}
+.canvas{background:#fff;border:1px solid var(--border);border-radius:12px;padding:20px;min-height:400px}
+.canvas h2{font-size:18px;margin-bottom:16px}
+.metric-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.metric-box{background:#f9fafb;border:1px solid var(--border);border-radius:8px;padding:14px;text-align:center}
+.metric-val{font-size:22px;font-weight:700;color:var(--blue)}
+.metric-lbl{font-size:11px;color:var(--muted);margin-top:4px}
+.panel-right{width:300px;background:#fff;border-left:1px solid var(--border);padding:12px;overflow-y:auto}
+.comp-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px}
+.comp-row:last-child{border-bottom:none}
+</style>
+</head>
+<body>
+<div class="topnav">
+  <div class="topnav-logo">Product Workbench</div>
+  <div style="color:var(--muted);font-size:12px">Design offers, simulate markets, track competition</div>
+</div>
+<div class="main">
+  <div class="panel-left">
+    <h3>Product Catalog</h3>
+    <div class="offer-card">
+      <div style="font-weight:600">Alpha 5G Pro Max</div>
+      <div class="price">$79.99/mo | 100GB</div>
+      <div style="font-size:11px;color:var(--muted)">Premium | Churn 2.1% | ARPU $83.4</div>
+    </div>
+    <div class="offer-card">
+      <div style="font-weight:600">Alpha 5G Basic</div>
+      <div class="price">$39.99/mo | 30GB</div>
+      <div style="font-size:11px;color:var(--muted)">Mass Market | Churn 5.2% | ARPU $41.2</div>
+    </div>
+    <div class="offer-card">
+      <div style="font-weight:600">Alpha Family Plan</div>
+      <div class="price">$129.99/mo | 200GB</div>
+      <div style="font-size:11px;color:var(--muted)">SME | Churn 1.8% | ARPU $135.6</div>
+    </div>
+    <h3>Competitive Intel</h3>
+    <div class="offer-card" style="border-left:3px solid var(--red)">
+      <div style="font-weight:600">Competitor X: 5G Ultra</div>
+      <div class="price">$69.99/mo | 120GB</div>
+      <div style="font-size:11px;color:var(--muted)">Gap: -$10 | Response: Match+ Bundle</div>
+    </div>
+  </div>
+  <div class="panel-center">
+    <div class="canvas">
+      <h2>Alpha 5G Pro Max -- Market Simulation</h2>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:16px">Monte Carlo simulation with 10,000 trials across 3 customer segments.</div>
+      <div class="metric-grid">
+        <div class="metric-box"><div class="metric-val">$83.4</div><div class="metric-lbl">Projected ARPU</div></div>
+        <div class="metric-box"><div class="metric-val">8.7/10</div><div class="metric-lbl">Satisfaction</div></div>
+        <div class="metric-box"><div class="metric-val" style="color:var(--green)">2.1%</div><div class="metric-lbl">Churn Risk</div></div>
+        <div class="metric-box"><div class="metric-val" style="color:var(--blue)">+4.2M</div><div class="metric-lbl">Revenue Impact</div></div>
+        <div class="metric-box"><div class="metric-val">14.3%</div><div class="metric-lbl">Market Share Gain</div></div>
+        <div class="metric-box"><div class="metric-val" style="color:var(--red)">98.4%</div><div class="metric-lbl">SLA Confidence</div></div>
+      </div>
+      <div style="background:#f9fafb;border:1px solid var(--border);border-radius:8px;padding:14px;margin-top:8px">
+        <div style="font-size:12px;font-weight:700;margin-bottom:8px">ODA Component Mapping</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <span style="font-size:11px;padding:4px 10px;border-radius:12px;background:#eef4ff;color:var(--blue)">Product Catalog (PC)</span>
+          <span style="font-size:11px;padding:4px 10px;border-radius:12px;background:#f5f3ff;color:var(--purple)">Customer Management (CM)</span>
+          <span style="font-size:11px;padding:4px 10px;border-radius:12px;background:#fff7ed;color:var(--accent)">Market Intelligence (MI)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="panel-right">
+    <h3 style="font-size:12px;text-transform:uppercase;color:var(--muted);margin-bottom:10px">Competitive Response</h3>
+    <div style="background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:12px;margin-bottom:12px">
+      <div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:4px">Recommended: Match+ Bundle</div>
+      <div style="font-size:11px;color:var(--muted)">Match $69.99 + Add Cloud Storage + Family Sharing. Net impact: +$1.8M/q</div>
+    </div>
+    <div style="font-size:12px;font-weight:700;margin-bottom:8px">Strategy Comparison</div>
+    <div class="comp-row"><span>Match Price</span><span style="color:var(--red);font-weight:700">-$2.1M/q</span></div>
+    <div class="comp-row"><span>Match+ Bundle</span><span style="color:var(--green);font-weight:700">+$1.8M/q</span></div>
+    <div class="comp-row"><span>Premium Diff.</span><span style="color:var(--blue);font-weight:700">+$0.4M/q</span></div>
+  </div>
+</div>
+</body>
+</html>

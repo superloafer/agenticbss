@@ -3,415 +3,92 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Agentic BSS v0.2 -- Network-Aware Agentic Platform</title>
+<title>Agentic BSS Platform -- View Portal</title>
 <style>
-:root {
-  --bg-primary:#0a0e17;--bg-secondary:#111827;--bg-tertiary:#1e293b;--bg-card:#0f172a;
-  --border:#334155;--border-light:#475569;--text-primary:#e2e8f0;--text-secondary:#94a3b8;--text-muted:#64748b;
-  --accent:#00d4aa;--accent-dim:#059669;--accent-glow:rgba(0,212,170,0.15);
-  --blue:#3b82f6;--purple:#8b5cf6;--amber:#f59e0b;--pink:#ec4899;--cyan:#06b6d4;--red:#ef4444;--green:#10b981;
-  --font-mono:'SF Mono',Monaco,'Cascadia Code',monospace;
-  --font-sans:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
-}
+:root{--bg:#0b0f19;--card:#111827;--border:#1f2937;--text:#f3f4f6;--muted:#9ca3af;--accent:#00d4aa;--blue:#3b82f6;--purple:#8b5cf6;--amber:#f59e0b;--red:#ef4444;--green:#10b981;--cyan:#06b6d4;}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg-primary);color:var(--text-primary);font-family:var(--font-sans);height:100vh;overflow:hidden;display:flex;flex-direction:column}
-.header{height:48px;background:var(--bg-secondary);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 16px;gap:12px;flex-shrink:0}
-.header-logo{font-weight:700;font-size:16px;color:var(--accent);letter-spacing:-0.3px}
-.header-badge{font-size:11px;padding:2px 8px;border-radius:12px;background:var(--accent-glow);color:var(--accent);border:1px solid var(--accent-dim)}
-.header-spacer{flex:1}
-.header-status{font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:6px}
-.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green)}
-.main{display:flex;flex:1;overflow:hidden}
-.panel{display:flex;flex-direction:column;overflow:hidden}
-.panel-header{height:36px;background:var(--bg-secondary);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 12px;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-secondary);gap:8px}
-.panel-body{flex:1;overflow-y:auto;padding:12px}
-.panel-left{width:260px;border-right:1px solid var(--border)}
-.panel-center{flex:1;border-right:1px solid var(--border)}
-.panel-right{width:400px}
-.agent-list{display:flex;flex-direction:column;gap:8px}
-.agent-item{background:var(--bg-tertiary);border:1px solid var(--border);border-radius:8px;padding:10px 12px;cursor:pointer;transition:all .15s;position:relative}
-.agent-item:hover{border-color:var(--border-light)}
-.agent-item.active{border-color:var(--accent);background:var(--accent-glow)}
-.agent-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);border-radius:8px 0 0 8px}
-.agent-name{font-size:13px;font-weight:600}
-.agent-desc{font-size:11px;color:var(--text-muted);margin-top:2px}
-.agent-meta{display:flex;gap:8px;margin-top:6px}
-.agent-tag{font-size:10px;padding:1px 6px;border-radius:10px;background:var(--bg-secondary);color:var(--text-secondary)}
-.agent-status{font-size:10px;color:var(--green)}
-.oda-map{margin-top:16px;padding-top:12px;border-top:1px solid var(--border)}
-.oda-title{font-size:11px;color:var(--text-muted);margin-bottom:8px}
-.oda-comp{font-size:11px;padding:6px 8px;margin-bottom:4px;background:var(--bg-card);border-radius:6px;border-left:2px solid var(--blue);color:var(--text-secondary)}
-.chat-area{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
-.msg-user{align-self:flex-end;background:var(--accent-dim);color:#fff;padding:10px 14px;border-radius:12px 12px 2px 12px;max-width:80%;font-size:13px;line-height:1.5}
-.msg-agent{align-self:flex-start;max-width:90%;width:100%}
-.thinking-box{background:var(--bg-tertiary);border:1px solid var(--border);border-radius:8px;overflow:hidden;margin-bottom:8px}
-.thinking-header{padding:8px 12px;background:var(--bg-secondary);font-size:11px;font-weight:600;color:var(--text-secondary);display:flex;justify-content:space-between;align-items:center}
-.thinking-step{padding:8px 12px;border-left:3px solid var(--accent);margin:4px 8px;border-radius:0 6px 6px 0;font-size:12px;line-height:1.5;background:var(--bg-card);animation:fadeIn .3s}
-@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-.step-understand{border-left-color:var(--blue)}.step-plan{border-left-color:var(--purple)}.step-retrieve{border-left-color:var(--amber)}
-.step-analyze{border-left-color:var(--pink)}.step-decide{border-left-color:var(--accent)}.step-execute{border-left-color:var(--green)}.step-verify{border-left-color:var(--cyan)}
-.step-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:2px}
-.step-understand .step-label{color:var(--blue)}.step-plan .step-label{color:var(--purple)}.step-retrieve .step-label{color:var(--amber)}
-.step-analyze .step-label{color:var(--pink)}.step-decide .step-label{color:var(--accent)}.step-execute .step-label{color:var(--green)}.step-verify .step-label{color:var(--cyan)}
-.input-area{padding:12px 16px;border-top:1px solid var(--border);background:var(--bg-secondary)}
-.input-row{display:flex;gap:8px}
-.input-field{flex:1;background:var(--bg-tertiary);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text-primary);font-size:13px;outline:none}
-.input-field:focus{border-color:var(--accent)}
-.btn{padding:10px 18px;border-radius:8px;border:none;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
-.btn-primary{background:linear-gradient(90deg,var(--accent-dim),var(--accent));color:#fff}
-.btn-primary:hover{opacity:.9}
-.presets{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
-.preset-btn{font-size:11px;padding:4px 10px;background:var(--bg-tertiary);border:1px solid var(--border);color:var(--text-secondary);border-radius:12px;cursor:pointer}
-.preset-btn:hover{border-color:var(--accent);color:var(--accent)}
-.workspace-content{display:none}.workspace-content.active{display:block}
-.card{background:var(--bg-tertiary);border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:12px}
-.card-title{font-size:13px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:6px}
-.card-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px}
-.card-row:last-child{border-bottom:none}
-.card-label{color:var(--text-secondary)}.card-value{font-weight:600}
-.metric-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
-.metric-box{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center}
-.metric-val{font-size:18px;font-weight:700;color:var(--accent)}.metric-lbl{font-size:10px;color:var(--text-muted);margin-top:4px}
-.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:700}
-.badge-success{background:rgba(16,185,129,0.15);color:var(--green)}.badge-warn{background:rgba(245,158,11,0.15);color:var(--amber)}.badge-danger{background:rgba(239,68,68,0.15);color:var(--red)}
-.sql-block{background:#020617;border:1px solid var(--border);border-radius:6px;padding:10px;font-family:var(--font-mono);font-size:11px;color:var(--text-secondary);overflow-x:auto;line-height:1.6;white-space:pre-wrap}
-.action-bar{display:flex;gap:8px;margin-top:12px}
-.btn-approve{flex:1;padding:8px;border-radius:6px;background:var(--green);color:#fff;border:none;font-size:12px;font-weight:600;cursor:pointer}
-.btn-deny{flex:1;padding:8px;border-radius:6px;background:var(--red);color:#fff;border:none;font-size:12px;font-weight:600;cursor:pointer}
-.strategy-row{padding:10px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;background:var(--bg-card)}
-.strategy-row.recommended{border-color:var(--accent);background:var(--accent-glow)}
-.strategy-title{font-size:12px;font-weight:700}.strategy-meta{font-size:11px;color:var(--text-muted);margin-top:4px}
-.log-panel{height:120px;background:var(--bg-secondary);border-top:1px solid var(--border);overflow-y:auto;padding:8px 12px;font-family:var(--font-mono);font-size:11px;color:var(--text-muted);line-height:1.6}
-.log-entry{margin-bottom:2px}.log-time{color:var(--text-muted)}.log-agent{color:var(--accent)}.log-action{color:var(--blue)}
-::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--bg-primary)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
-::-webkit-scrollbar-thumb:hover{background:var(--border-light)}
-.loader{width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;display:inline-block;vertical-align:middle;margin-right:6px}
-@keyframes spin{to{transform:rotate(360deg)}}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px}
+.header{text-align:center;margin-bottom:48px}
+.header h1{font-size:36px;font-weight:700;letter-spacing:-0.5px;margin-bottom:8px}
+.header h1 span{color:var(--accent)}
+.header p{color:var(--muted);font-size:15px;max-width:560px;line-height:1.5}
+.status-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 12px;border-radius:20px;background:rgba(16,185,129,0.1);color:var(--green);border:1px solid rgba(16,185,129,0.2);margin-top:12px}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;width:100%;max-width:900px}
+.view-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.view-card:hover{border-color:#374151;transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.view-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent);opacity:0;transition:opacity .2s}
+.view-card:hover::before{opacity:1}
+.view-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:14px}
+.view-title{font-size:16px;font-weight:700;margin-bottom:6px}
+.view-desc{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:14px}
+.view-meta{display:flex;gap:8px;flex-wrap:wrap}
+.view-tag{font-size:11px;padding:3px 10px;border-radius:12px;background:#1f2937;color:var(--muted)}
+.footer{margin-top:48px;color:var(--muted);font-size:12px;text-align:center}
+.footer a{color:var(--accent);text-decoration:none}
 </style>
 </head>
 <body>
 <div class="header">
-  <div class="header-logo">Agentic BSS</div>
-  <div class="header-badge">v0.2-alpha</div>
-  <div class="header-badge" style="background:rgba(59,130,246,0.15);color:var(--blue);border-color:#2563eb">ODA-Aligned</div>
-  <div class="header-spacer"></div>
-  <div class="header-status"><span class="status-dot"></span> Backend: <span id="backendStatus">checking...</span></div>
-  <div class="header-status">4 Agents</div>
+  <h1>Agentic <span>BSS</span> Platform</h1>
+  <p>Network-Aware Agentic BSS Platform for Global Telecom Operators. Select your operational view below.</p>
+  <div class="status-badge"><span class="status-dot"></span> Backend Online | 7 Agents | 5 E2E Workflows</div>
 </div>
-<div class="main">
-  <div class="panel panel-left">
-    <div class="panel-header">Agent Orchestrator</div>
-    <div class="panel-body">
-      <div class="agent-list" id="agentList"></div>
-      <div class="oda-map">
-        <div class="oda-title">TM Forum ODA</div>
-        <div class="oda-comp" style="border-left-color:var(--blue)">Product Catalog (PC)</div>
-        <div class="oda-comp" style="border-left-color:var(--purple)">Customer Management (CM)</div>
-        <div class="oda-comp" style="border-left-color:var(--amber)">Service Inventory (SI)</div>
-        <div class="oda-comp" style="border-left-color:var(--pink)">Assurance (AS)</div>
-      </div>
+<div class="grid">
+  <div class="view-card" onclick="location.href='/care/'" style="--accent:#3b82f6">
+    <div class="view-icon" style="background:rgba(59,130,246,0.15);color:var(--blue)">&#128172;</div>
+    <div class="view-title">Care Console</div>
+    <div class="view-desc">Customer service workspace with AI copilot, case queue management, and customer 360. Designed for 8-hour shift readability.</div>
+    <div class="view-meta">
+      <span class="view-tag">Light Theme</span>
+      <span class="view-tag">R2A Flow</span>
+      <span class="view-tag">CSR View</span>
     </div>
   </div>
-  <div class="panel panel-center">
-    <div class="panel-header">Conversation <span style="margin-left:auto;font-size:11px;color:var(--text-muted);font-weight:400">ReAct | Observable</span></div>
-    <div class="chat-area" id="chatArea">
-      <div class="msg-agent">
-        <div class="thinking-box">
-          <div class="thinking-header"><span>System Ready</span><span style="font-size:10px;color:var(--text-muted)">4 agents | SQLite | BPM</span></div>
-          <div class="thinking-step" style="animation:none"><div class="step-label" style="color:var(--accent)">WELCOME</div>Agentic BSS backend is online. Choose a preset or type a natural language request.</div>
-        </div>
-      </div>
-    </div>
-    <div class="input-area">
-      <div class="input-row">
-        <input type="text" class="input-field" id="userInput" placeholder="Describe your BSS intent..." onkeypress="if(event.key==='Enter')sendMessage()">
-        <button class="btn btn-primary" id="sendBtn" onclick="sendMessage()">Execute</button>
-      </div>
-      <div class="presets">
-        <button class="preset-btn" onclick="runPreset('offer')">Create 5G Offer</button>
-        <button class="preset-btn" onclick="runPreset('anomaly')">Billing Anomaly</button>
-        <button class="preset-btn" onclick="runPreset('compete')">Competitive Response</button>
-      </div>
+  <div class="view-card" onclick="location.href='/ops/'" style="--accent:#10b981">
+    <div class="view-icon" style="background:rgba(16,185,129,0.15);color:var(--green)">&#127918;</div>
+    <div class="view-title">BSS Ops Center</div>
+    <div class="view-desc">NOC-style operations dashboard with agent swarm topology, real-time KPIs, and approval queue management.</div>
+    <div class="view-meta">
+      <span class="view-tag">Dark Theme</span>
+      <span class="view-tag">O2P / P2S</span>
+      <span class="view-tag">Ops Manager</span>
     </div>
   </div>
-  <div class="panel panel-right">
-    <div class="panel-header">BSS Workspace</div>
-    <div class="panel-body" id="workspace">
-      <div class="workspace-content active" id="ws-empty">
-        <div class="card">
-          <div class="card-title">Workspace</div>
-          <p style="font-size:12px;color:var(--text-muted);line-height:1.6">Execute a scenario to see BSS operations here.<br><br>Supported:<br>- Offer Creation & Validation<br>- Billing Anomaly Detection<br>- Competitive Strategy Generation<br>- BPM Workflow Tracking</p>
-        </div>
-      </div>
-      <div class="workspace-content" id="ws-offer">
-        <div class="card">
-          <div class="card-title"><span style="color:var(--accent)">&#9679;</span> Offer Created</div>
-          <div class="card-row"><span class="card-label">Offer ID</span><span class="card-value" id="o-id">-</span></div>
-          <div class="card-row"><span class="card-label">Name</span><span class="card-value" id="o-name">-</span></div>
-          <div class="card-row"><span class="card-label">Price</span><span class="card-value" id="o-price">-</span></div>
-          <div class="card-row"><span class="card-label">Data</span><span class="card-value" id="o-data">-</span></div>
-          <div class="card-row"><span class="card-label">Contract</span><span class="card-value" id="o-contract">-</span></div>
-          <div class="card-row"><span class="card-label">Segment</span><span class="card-value" id="o-segment">-</span></div>
-          <div class="card-row"><span class="card-label">Validation</span><span class="card-value" id="o-validation">-</span></div>
-        </div>
-        <div class="card">
-          <div class="card-title">Simulation (n=100)</div>
-          <div class="metric-grid">
-            <div class="metric-box"><div class="metric-val" id="o-arpu">-</div><div class="metric-lbl">ARPU</div></div>
-            <div class="metric-box"><div class="metric-val" id="o-sat">-</div><div class="metric-lbl">Satisfaction</div></div>
-            <div class="metric-box"><div class="metric-val" id="o-churn">-</div><div class="metric-lbl">Churn Risk</div></div>
-          </div>
-        </div>
-      </div>
-      <div class="workspace-content" id="ws-anomaly">
-        <div class="card">
-          <div class="card-title"><span style="color:var(--red)">&#9679;</span> Anomaly Detection</div>
-          <div class="card-row"><span class="card-label">Severity</span><span class="card-value" id="a-severity">-</span></div>
-          <div class="card-row"><span class="card-label">Root Cause</span><span class="card-value" id="a-root">-</span></div>
-          <div class="card-row"><span class="card-label">Affected Users</span><span class="card-value" id="a-users">-</span></div>
-          <div class="card-row"><span class="card-label">Financial Impact</span><span class="card-value" id="a-amount">-</span></div>
-        </div>
-        <div class="card">
-          <div class="card-title">Auto-Generated Fix Script</div>
-          <div class="sql-block" id="a-sql">-- Waiting...</div>
-          <div class="action-bar" id="a-actions" style="display:none">
-            <button class="btn-approve" onclick="approveFix()">Approve & Execute</button>
-            <button class="btn-deny" onclick="denyFix()">Escalate to Human</button>
-          </div>
-        </div>
-      </div>
-      <div class="workspace-content" id="ws-compete">
-        <div class="card">
-          <div class="card-title"><span style="color:var(--amber)">&#9679;</span> Competitor Intel</div>
-          <div class="card-row"><span class="card-label">Competitor</span><span class="card-value" id="c-comp">-</span></div>
-          <div class="card-row"><span class="card-label">Their Price</span><span class="card-value" id="c-price">-</span></div>
-          <div class="card-row"><span class="card-label">Their Data</span><span class="card-value" id="c-data">-</span></div>
-        </div>
-        <div class="card">
-          <div class="card-title">Counter Strategies</div>
-          <div id="c-strategies"></div>
-        </div>
-      </div>
+  <div class="view-card" onclick="location.href='/studio/'" style="--accent:#8b5cf6">
+    <div class="view-icon" style="background:rgba(139,92,246,0.15);color:var(--purple)">&#128295;</div>
+    <div class="view-title">Agent Studio</div>
+    <div class="view-desc">Build, test, and deploy AI agents. Visual plan canvas, topic editor, and batch testing center for AI engineers.</div>
+    <div class="view-meta">
+      <span class="view-tag">Dark Theme</span>
+      <span class="view-tag">Builder</span>
+      <span class="view-tag">AI Engineer</span>
+    </div>
+  </div>
+  <div class="view-card" onclick="location.href='/product/'" style="--accent:#f59e0b">
+    <div class="view-icon" style="background:rgba(245,158,11,0.15);color:var(--amber)">&#128200;</div>
+    <div class="view-title">Product Workbench</div>
+    <div class="view-desc">Product lifecycle management with offer canvas, market simulation, competitive intelligence, and ODA mapping.</div>
+    <div class="view-meta">
+      <span class="view-tag">Light Theme</span>
+      <span class="view-tag">PLM Flow</span>
+      <span class="view-tag">Product Manager</span>
+    </div>
+  </div>
+  <div class="view-card" onclick="location.href='/guardian/'" style="--accent:#ef4444">
+    <div class="view-icon" style="background:rgba(239,68,68,0.15);color:var(--red)">&#128272;</div>
+    <div class="view-title">Guardian Portal</div>
+    <div class="view-desc">Policy enforcement, tiered autonomy configuration, risk heatmaps, and immutable audit trail for compliance officers.</div>
+    <div class="view-meta">
+      <span class="view-tag">Dark Theme</span>
+      <span class="view-tag">Tier 1-4</span>
+      <span class="view-tag">Compliance</span>
     </div>
   </div>
 </div>
-<div class="log-panel" id="logPanel"></div>
-<script>
-const API = window.location.origin + '/api';
-let currentAnomalyId = null;
-let currentSession = '';
-
-// === UI HELPERS ===
-const $ = id => document.getElementById(id);
-function logPanel(msg) {
-  const div = document.createElement('div');
-  div.className = 'log-entry';
-  div.textContent = msg;
-  $('logPanel').appendChild(div);
-  $('logPanel').scrollTop = $('logPanel').scrollHeight;
-}
-function switchWorkspace(id) {
-  document.querySelectorAll('.workspace-content').forEach(el => el.classList.remove('active'));
-  $('ws-' + id).classList.add('active');
-}
-function addUserMsg(text) {
-  const div = document.createElement('div');
-  div.className = 'msg-user';
-  div.textContent = text;
-  $('chatArea').appendChild(div);
-  $('chatArea').scrollTop = $('chatArea').scrollHeight;
-}
-function addAgentBox(title, steps, replyHtml) {
-  const box = document.createElement('div');
-  box.className = 'thinking-box';
-  let html = `<div class="thinking-header"><span>${title}</span><span style="font-size:10px;color:var(--text-muted)">ReAct Chain</span></div>`;
-  steps.forEach(s => {
-    html += `<div class="thinking-step step-${s.type}"><div class="step-label">${s.label}</div>${s.content}</div>`;
-  });
-  if (replyHtml) {
-    html += `<div class="thinking-step" style="border-left-color:var(--green)"><div class="step-label" style="color:var(--green)">RESPONSE</div>${replyHtml}</div>`;
-  }
-  box.innerHTML = html;
-  const wrap = document.createElement('div');
-  wrap.className = 'msg-agent';
-  wrap.appendChild(box);
-  $('chatArea').appendChild(wrap);
-  $('chatArea').scrollTop = $('chatArea').scrollHeight;
-}
-
-// === API CALLS ===
-async function post(path, body) {
-  const res = await fetch(API + path, {
-    method: 'POST',
-    headers: {'Content-Type':'application/json'},
-    body: JSON.stringify(body)
-  });
-  return res.json();
-}
-async function get(path) {
-  const res = await fetch(API + path);
-  return res.json();
-}
-
-// === HEALTH & AGENTS ===
-async function checkHealth() {
-  try {
-    const r = await fetch(API.replace('/api','') + '/health');
-    const j = await r.json();
-    $('backendStatus').textContent = j.status === 'ok' ? 'online' : 'degraded';
-    $('backendStatus').style.color = 'var(--green)';
-    logPanel('[SYS] Backend connected: ' + j.service + ' ' + j.version);
-  } catch (e) {
-    $('backendStatus').textContent = 'offline';
-    $('backendStatus').style.color = 'var(--red)';
-    logPanel('[SYS] Backend unreachable -- start with: python run.py');
-  }
-}
-async function loadAgents() {
-  try {
-    const r = await get('/agents');
-    if (!r.success) return;
-    const list = $('agentList');
-    list.innerHTML = '';
-    r.data.forEach(a => {
-      const div = document.createElement('div');
-      div.className = 'agent-item';
-      div.id = 'agent-' + a.agent_id;
-      div.innerHTML = `<div class="agent-name">${a.name}</div><div class="agent-desc">${a.role}</div><div class="agent-meta"><span class="agent-tag">${a.status}</span><span class="agent-status">${a.status==='ready'?'Ready':'Busy'}</span></div>`;
-      list.appendChild(div);
-    });
-  } catch(e){}
-}
-
-// === CHAT ===
-async function sendMessage() {
-  const input = $('userInput');
-  const text = input.value.trim();
-  if (!text) return;
-  input.value = '';
-  addUserMsg(text);
-  $('sendBtn').disabled = true;
-  $('sendBtn').innerHTML = '<span class="loader"></span> Processing';
-
-  try {
-    const r = await post('/chat/send', {message: text, session_id: currentSession});
-    $('sendBtn').disabled = false;
-    $('sendBtn').textContent = 'Execute';
-    if (!r.success) {
-      addAgentBox('Error', [], r.message || 'Request failed');
-      return;
-    }
-    const d = r.data;
-    currentSession = d.session_id || currentSession;
-    addAgentBox(`${d.agent_name} | NLP`, d.thinking_steps || [], d.reply.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>'));
-    renderWorkspace(d.agent_name, d.workspace_data);
-    logPanel(`[${d.agent_name}] Session ${d.session_id} complete`);
-  } catch (e) {
-    $('sendBtn').disabled = false;
-    $('sendBtn').textContent = 'Execute';
-    addAgentBox('Network Error', [], 'Could not reach backend. Ensure server is running on port 8000.');
-  }
-}
-
-function runPreset(type) {
-  const queries = {
-    offer: 'Create a premium 5G plan with 100GB data, $79.99 monthly, 12 month contract',
-    anomaly: 'There are billing anomalies detected in March cycle, duplicate charges reported',
-    compete: 'Competitor X launched 5G 120GB at $69.99, generate our response strategy'
-  };
-  $('userInput').value = queries[type];
-  sendMessage();
-}
-
-// === WORKSPACE RENDERERS ===
-function renderWorkspace(agentName, data) {
-  if (!data) return;
-  if (data.offer_id) {
-    switchWorkspace('offer');
-    $('o-id').textContent = data.offer_id;
-    $('o-name').textContent = data.name || '-';
-    $('o-price').textContent = '$' + (data.price || 0);
-    $('o-data').textContent = (data.data_gb || 0) + ' GB';
-    $('o-contract').textContent = (data.contract_months || 0) + ' mo';
-    $('o-segment').textContent = data.segment || '-';
-    $('o-validation').innerHTML = data.validation_status === 'PASSED'
-      ? '<span class="badge badge-success">PASSED</span>'
-      : '<span class="badge badge-warn">PENDING</span>';
-    $('o-arpu').textContent = '$' + (data.arpu || 0);
-    $('o-sat').textContent = (data.satisfaction || 0) + '/10';
-    $('o-churn').textContent = (data.churn_risk || 0) + '%';
-  }
-  if (data.anomaly_id) {
-    switchWorkspace('anomaly');
-    currentAnomalyId = data.anomaly_id;
-    $('a-severity').innerHTML = data.severity === 'HIGH'
-      ? '<span class="badge badge-danger">HIGH</span>'
-      : '<span class="badge badge-warn">MEDIUM</span>';
-    $('a-root').textContent = data.root_cause || '-';
-    $('a-users').textContent = (data.affected_users || 0).toLocaleString();
-    $('a-amount').textContent = '$' + (data.financial_impact || 0).toLocaleString();
-    $('a-sql').textContent = data.fix_script || '-- No script';
-    $('a-actions').style.display = 'flex';
-  }
-  if (data.strategy_id) {
-    switchWorkspace('compete');
-    $('c-comp').textContent = data.competitor_name || '-';
-    $('c-price').textContent = '$' + (data.competitor_price || 0);
-    $('c-data').textContent = (data.competitor_data_gb || 0) + ' GB';
-    const container = $('c-strategies');
-    container.innerHTML = '';
-    (data.strategies || []).forEach(s => {
-      const div = document.createElement('div');
-      div.className = 'strategy-row' + (s.recommended ? ' recommended' : '');
-      div.innerHTML = `<div class="strategy-title">${s.title}</div><div class="strategy-meta">${s.description}<br>Projected impact: <b>$${s.projected_revenue_impact}M/q</b></div>`;
-      container.appendChild(div);
-    });
-  }
-}
-
-// === APPROVAL ACTIONS ===
-async function approveFix() {
-  if (!currentAnomalyId) return;
-  const r = await post(`/anomalies/${currentAnomalyId}/approve`, {approve:true, actor:"GuardianAgent"});
-  $('a-actions').style.display = 'none';
-  $('a-severity').innerHTML = '<span class="badge badge-success">RESOLVED</span>';
-  logPanel('[GuardianAgent] Anomaly ' + currentAnomalyId + ' fix APPROVED');
-  addAgentBox('GuardianAgent | Approval Gate', [
-    {type:'execute', label:'APPROVE', content:`Anomaly ${currentAnomalyId} fix approved. Transaction committed.`}
-  ], null);
-}
-async function denyFix() {
-  if (!currentAnomalyId) return;
-  const r = await post(`/anomalies/${currentAnomalyId}/approve`, {approve:false, actor:"GuardianAgent", reason:"Requires human review"});
-  $('a-actions').style.display = 'none';
-  logPanel('[GuardianAgent] Anomaly ' + currentAnomalyId + ' fix ESCALATED');
-  addAgentBox('GuardianAgent | Approval Gate', [
-    {type:'verify', label:'ESCALATE', content:`Anomaly ${currentAnomalyId} escalated to human operator. Ticket created.`}
-  ], null);
-}
-
-// === LOG POLLING ===
-async function pollLogs() {
-  try {
-    const r = await get('/agents/logs?limit=20');
-    if (!r.success) return;
-    const panel = $('logPanel');
-    panel.innerHTML = '';
-    r.data.forEach(l => {
-      const div = document.createElement('div');
-      div.className = 'log-entry';
-      div.innerHTML = `<span class="log-time">${l.timestamp ? l.timestamp.split('T')[1].split('.')[0] : '--:--:--'}</span> <span class="log-agent">${l.agent}</span> <span class="log-action">${l.action}</span> ${l.detail || ''}`;
-      panel.appendChild(div);
-    });
-    panel.scrollTop = panel.scrollHeight;
-  } catch(e){}
-}
-
-// === INIT ===
-checkHealth();
-loadAgents();
-pollLogs();
-setInterval(pollLogs, 3000);
-</script>
+<div class="footer">
+  Agentic BSS v0.3-alpha | ODA-Aligned | eTOM-Mapped | <a href="https://github.com/superloafer/agenticbss" target="_blank">GitHub</a>
+</div>
 </body>
 </html>
