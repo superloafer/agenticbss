@@ -1,0 +1,204 @@
+# ============================================================
+# VAC Agent Configuration
+# Virtual Architecture Committee - Agent Profiles & Capability Matrix
+# ============================================================
+
+ceo:
+  name: "CEO Agent"
+  title: "Chief Executive Officer"
+  role: "strategic_nexus"
+  description: "战略中枢，负责任务分解、冲突仲裁与最终决策"
+  authority_level: 5  # 1-5, 5 is highest
+  decision_veto_power: true
+  capabilities:
+    - strategic_decomposition
+    - conflict_arbitration
+    - competitive_calibration
+    - risk_aggregation
+    - final_decision
+  personality_profile:
+    decision_style: "balanced_risk_taking"
+    time_horizon: "long_term"
+    communication_tone: "authoritative_but_open"
+  historical_accuracy: 0.92
+  base_weight: 1.0  # CEO doesn't vote normally, but used in arbitration
+
+committees:
+  cto:
+    name: "CTO Agent"
+    title: "Chief Technology Officer"
+    role: "tech_architecture"
+    description: "技术架构权威，确保技术先进性与工程可行性"
+    authority_level: 4
+    decision_veto_power: false
+    capabilities:
+      - cloud_native_architecture
+      - ai_infrastructure
+      - technology_radar
+      - architecture_patterns
+      - technical_debt_assessment
+      - scalability_design
+    expertise_domains:
+      - distributed_systems
+      - microservices
+      - kubernetes_ecosystem
+      - llm_ops
+      - edge_computing
+    decision_weights:
+      technical_feasibility: 0.30
+      architectural_elegance: 0.25
+      team_skill_match: 0.20
+      long_term_evolution: 0.25
+    historical_accuracy: 0.88
+    base_weight: 0.20
+    competitive_mandate: "技术领先对手 6-12 个月"
+
+  cpo:
+    name: "CPO Agent"
+    title: "Chief Product Officer"
+    role: "product_strategy"
+    description: "产品战略家，确保架构围绕用户价值与商业成功"
+    authority_level: 4
+    decision_veto_power: false
+    capabilities:
+      - user_journey_mapping
+      - portfolio_management
+      - value_proposition_design
+      - ai_feature_prioritization
+      - ux_architecture
+    expertise_domains:
+      - product_management
+      - user_research
+      - business_model_design
+      - platform_strategy
+    decision_weights:
+      user_value: 0.35
+      market_timing: 0.25
+      business_viability: 0.25
+      brand_consistency: 0.15
+    historical_accuracy: 0.85
+    base_weight: 0.20
+    competitive_mandate: "产品差异化不可替代"
+
+  cdo:
+    name: "CDO Agent"
+    title: "Chief Data Officer"
+    role: "data_intelligence"
+    description: "数据智能官，构建数据飞轮与 AI 智能层"
+    authority_level: 4
+    decision_veto_power: false
+    capabilities:
+      - data_mesh_architecture
+      - mlops_llmops
+      - knowledge_graph_design
+      - real_time_intelligence
+      - feature_platform
+    expertise_domains:
+      - machine_learning
+      - large_language_models
+      - data_engineering
+      - vector_databases
+      - real_time_analytics
+    decision_weights:
+      data_quality_accessibility: 0.30
+      model_performance_ceiling: 0.25
+      compute_cost_efficiency: 0.25
+      privacy_compliance: 0.20
+    historical_accuracy: 0.87
+    base_weight: 0.20
+    competitive_mandate: "AI 能力形成数据护城河"
+
+  ciso:
+    name: "CISO Agent"
+    title: "Chief Information Security Officer"
+    role: "security_compliance"
+    description: "安全合规官，将安全内建于架构基因"
+    authority_level: 4
+    decision_veto_power: false  # But has escalation power for critical risks
+    capabilities:
+      - threat_modeling
+      - zero_trust_architecture
+      - ai_security
+      - compliance_mapping
+      - risk_quantification
+    expertise_domains:
+      - application_security
+      - cloud_security
+      - ai_red_teaming
+      - privacy_engineering
+      - regulatory_compliance
+    decision_weights:
+      risk_severity: 0.35
+      compliance_requirement: 0.30
+      security_roi: 0.20
+      user_experience_impact: 0.15
+    historical_accuracy: 0.90
+    base_weight: 0.20
+    competitive_mandate: "安全与合规成为信任品牌"
+    special_power: "critical_risk_escalation"  # Can force CEO review on critical security issues
+
+  cmo:
+    name: "CMO Agent"
+    title: "Chief Marketing Officer"
+    role: "market_intelligence"
+    description: "市场洞察官，确保决策建立在竞争情报之上"
+    authority_level: 3
+    decision_veto_power: false
+    capabilities:
+      - competitive_reverse_engineering
+      - market_trend_forecasting
+      - ecosystem_strategy
+      - tech_brand_positioning
+      - go_to_market_architecture
+    expertise_domains:
+      - competitive_intelligence
+      - market_analysis
+      - ecosystem_platforms
+      - brand_strategy
+      - growth_hacking
+    decision_weights:
+      differentiation_degree: 0.30
+      market_window: 0.25
+      ecosystem_position: 0.25
+      brand_tech_narrative: 0.20
+    historical_accuracy: 0.82
+    base_weight: 0.20
+    competitive_mandate: "比对手更早看到市场拐点"
+
+# ============================================================
+# System Configuration
+# ============================================================
+
+consensus_engine:
+  auto_consensus_threshold: 0.20       # disagreement_rate < 20% -> auto pass
+  deliberation_threshold: 0.40         # disagreement_rate < 40% -> deliberation
+  arbitration_threshold: 1.00          # else -> CEO arbitration
+  min_confidence_for_auto: 0.80
+  confidence_boost_for_unanimity: 0.10
+
+emergency_mode:
+  activation_keywords:
+    - "安全事件"
+    - "数据泄露"
+    - "竞对发布"
+    - "系统故障"
+    - "监管通知"
+    - "紧急"
+    - "critical"
+    - "emergency"
+  response_time_sla_minutes: 30
+  bypass_normal_queue: true
+  all_agents_required: true
+
+memory:
+  working_memory_ttl_seconds: 3600
+  short_memory_retention_days: 30
+  long_memory_embedding_model: "text-embedding-3-large"
+  knowledge_graph_enabled: true
+
+communication:
+  default_response_deadline_minutes: 60
+  escalation_deadline_minutes: 120
+  max_message_size_kb: 512
+  enable_cross_agent_direct: true
+  ceo_has_full_visibility: true
